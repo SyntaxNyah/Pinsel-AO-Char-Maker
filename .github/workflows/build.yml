@@ -4,8 +4,10 @@ name: Build binaries
 #
 #  * Every push / manual run  -> uploads downloadable artifacts per platform
 #    (Actions tab -> the run -> "Artifacts").
+#  * Every push to main, a version tag, or a manual run -> deploys the web build
+#    to GitHub Pages: https://syntaxnyah.github.io/Pinsel-AO-Char-Maker/
 #  * Pushing a version tag (e.g. v0.1.0) -> also creates a GitHub Release with
-#    the binaries attached, and publishes the web build to GitHub Pages.
+#    the binaries attached.
 #
 # Builds run INDEPENDENTLY of the test job, so you always get binaries even if a
 # test fails (the test result is still shown for information).
@@ -211,16 +213,42 @@ jobs:
       # base-href must match the repo name for project Pages. Override if you
       # host at a domain root (use /).
       - run: flutter build web --release --base-href /Pinsel-AO-Char-Maker/
+      # Downloadable copy (Actions -> run -> Artifacts, and Release assets).
       - uses: actions/upload-artifact@v4
         with:
           name: pinsel-web
           path: build/web/
-      - name: Publish website to GitHub Pages (on tag)
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: peaceiris/actions-gh-pages@v4
+      # Package the same build for the deploy-pages job below. PR runs still
+      # produce the downloadable artifact but never deploy.
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-pages-artifact@v3
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: build/web
+          path: build/web
+
+  deploy-pages:
+    # The live test site: deployed on every push to main, version tags, and
+    # manual runs. Needs Pages enabled with "Source: GitHub Actions"
+    # (Settings -> Pages; already enabled for this repo).
+    needs: web
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # Serialise deployments (a tag run and a main run can overlap; the
+    # workflow-level group only dedupes runs of the same ref).
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
 
   release:
     needs: [windows, linux, macos, android, web]
@@ -229,8 +257,12 @@ jobs:
     if: ${{ always() && startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-latest
     steps:
+      # Only the platform builds — the internal `github-pages` artifact is a
+      # tarball for deploy-pages, not a release asset.
       - uses: actions/download-artifact@v4
-        with: { path: dist }
+        with:
+          pattern: pinsel-*
+          path: dist
       - name: Zip each platform folder
         run: |
           cd dist

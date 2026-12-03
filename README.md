@@ -229,6 +229,15 @@ See **[docs/BUILD_AND_RUN.md](docs/BUILD_AND_RUN.md)** for per-platform details
 
 ---
 
+## 🌐 Try it in your browser
+
+Every push to `main` automatically deploys the latest web build to GitHub Pages:
+
+**https://syntaxnyah.github.io/Pinsel-AO-Char-Maker/**
+
+No install — everything runs client-side in the browser. (See
+[docs/WEBSITE.md](docs/WEBSITE.md) for hosting it yourself.)
+
 ## ⬇️ Prebuilt binaries FOR DOWNLOADS. (let GitHub build them)
 
 You don't need to compile anything yourself — GitHub Actions does it for every

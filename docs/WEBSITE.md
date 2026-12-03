@@ -26,21 +26,24 @@ Output lands in **`build/web/`**. That folder *is* the website.
 
 ### Option A — GitHub Pages (automated, recommended)
 This repo already ships a CI workflow (`.github/workflows/build.yml`) that builds
-the web app and **publishes it to GitHub Pages on every version tag**:
+the web app and **deploys it to GitHub Pages on every push to `main`** (and on
+every version tag):
 
-```bash
-git tag v0.1.0
-git push origin v0.1.0
-```
-Then in your repo: **Settings → Pages → Source: "GitHub Actions"** (or the
-`gh-pages` branch, which the workflow populates). Your site appears at
-`https://<user>.github.io/Pinsel-AO-Char-Maker/`.
+**Live site:** https://syntaxnyah.github.io/Pinsel-AO-Char-Maker/
 
-To do it by hand instead:
+One-time setup (already done for this repo): **Settings → Pages → Build and
+deployment → Source: "GitHub Actions"**. No `gh-pages` branch is needed — the
+workflow uploads the build as a Pages artifact and deploys it with
+`actions/deploy-pages`. The deployment URL is shown in the workflow run's
+summary and on the `github-pages` environment.
+
+To deploy manually, run **Actions → Build binaries → Run workflow**. To publish
+a new version, just push to `main` (or push a `v*` tag).
+
+To do it by hand on another host instead:
 ```bash
 flutter build web --release --base-href /Pinsel-AO-Char-Maker/
-# commit the contents of build/web to a `gh-pages` branch, or use:
-npx gh-pages -d build/web
+# serve/upload build/web/ (for GitHub Pages, use the workflow above)
 ```
 
 ### Option B — Netlify

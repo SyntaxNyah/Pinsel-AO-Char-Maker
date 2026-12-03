@@ -43,8 +43,9 @@ flutter run -d <device>   # windows|linux|macos|chrome|<android/ios id>
 flutter build web --release
 ```
 One-command everything: `scripts/build_all.ps1` (Windows) / `scripts/build_all.sh`
-(Linux/macOS). CI that compiles all platforms + publishes the web build:
-`.github/workflows/build.yml` (triggers on a `v*` tag).
+(Linux/macOS). CI that compiles all platforms and deploys the web build to
+GitHub Pages: `.github/workflows/build.yml` (deploys on pushes to `main` and on
+`v*` tags; `v*` tags also create a GitHub Release).
 
 ### Key dependencies (`pubspec.yaml`)
 - `image` — decode/encode + pixel ops (the engine backbone).
