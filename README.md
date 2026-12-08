@@ -17,7 +17,7 @@ Runs natively on **Windows, Linux, macOS, Android, iOS**, and as a **website**
 
 ---
 
-## ✨ What it does
+## ✨ What this tool does
 
 ### Automate everything (optional)
 - **⚡ One-click character.** The headline shortcut: pick a folder and get a
